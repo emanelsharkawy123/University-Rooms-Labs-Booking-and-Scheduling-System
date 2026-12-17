@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+BASE_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+WRAPPER_JAR="$BASE_DIR/.mvn/wrapper/maven-wrapper.jar"
+
+if [ ! -f "$WRAPPER_JAR" ]; then
+  echo "Maven Wrapper bootstrap needs network access to Maven Central." >&2
+  command -v curl >/dev/null 2>&1 || { echo "curl is required to bootstrap the Maven Wrapper." >&2; exit 1; }
+  curl --fail --location --silent --show-error \
+    https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/3.3.4/maven-wrapper-3.3.4.jar \
+    --output "$WRAPPER_JAR"
+fi
+
+exec "${JAVA_HOME:?JAVA_HOME must point to a JDK installation}/bin/java" \
+  -classpath "$WRAPPER_JAR" org.apache.maven.wrapper.MavenWrapperMain "$@"
